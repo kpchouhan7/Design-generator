@@ -1,0 +1,187 @@
+{
+  "app": {
+    "name": "Drone Booking App",
+    "description": "Drone booking application for spraying services",
+    "theme": {
+      "primary": "#1890ff",
+      "secondary": "#52c41a",
+      "background": "#f5f5f5",
+      "text": "#262626",
+      "error": "#ff4d4f",
+      "success": "#52c41a",
+      "warning": "#faad14",
+      "border": "#d9d9d9",
+      "surface": "#ffffff",
+      "accent": "#722ed1"
+    },
+    "nav": {
+      "type": "tabs",
+      "items": [
+        {
+          "name": "Home",
+          "icon": "home",
+          "screen": "booking-selection"
+        }
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "booking-selection",
+      "title": "Book Drone",
+      "description": "Users can select a drone, date, and time slot for booking on a single form.",
+      "workflowPosition": 4,
+      "isStartPoint": true,
+      "nextScreens": [
+        "payment-processing"
+      ],
+      "components": [
+        {
+          "id": "header-1",
+          "type": "Header",
+          "dataProperties": {
+            "title": "Book Drone",
+            "subtitle": "Get started",
+            "description": "Users can select a drone, date, and time slot for booking on a single form.",
+            "actions": null
+          },
+          "designProperties": {
+            "backgroundColor": "#1890ff",
+            "textColor": "#ffffff",
+            "height": 60,
+            "alignment": "center",
+            "hasBack": false,
+            "hasMenu": true,
+            "elevation": 2
+          }
+        },
+        {
+          "id": "drone-selection-1",
+          "type": "List",
+          "dataProperties": {
+            "items": [
+              {
+                "id": "drone-1",
+                "title": "Drone 1",
+                "subtitle": "Basic drone",
+                "icon": "",
+                "image": ""
+              },
+              {
+                "id": "drone-2",
+                "title": "Drone 2",
+                "subtitle": "Advanced drone",
+                "icon": "",
+                "image": ""
+              }
+            ],
+            "emptyText": "",
+            "searchPlaceholder": "",
+            "maxItems": null
+          },
+          "designProperties": {
+            "backgroundColor": "#ffffff",
+            "itemHeight": 50,
+            "dividerColor": "#d9d9d9",
+            "selectable": true,
+            "searchable": false,
+            "showMore": false,
+            "pagination": false
+          }
+        },
+        {
+          "id": "date-picker-1",
+          "type": "Input",
+          "dataProperties": {
+            "placeholder": "Select date",
+            "label": "Date",
+            "value": "",
+            "validation": null,
+            "helperText": ""
+          },
+          "designProperties": {
+            "type": "date",
+            "backgroundColor": "#ffffff",
+            "textColor": "#262626",
+            "borderColor": "#d9d9d9",
+            "borderRadius": 0,
+            "height": 40,
+            "required": true
+          }
+        },
+        {
+          "id": "time-slot-picker-1",
+          "type": "Input",
+          "dataProperties": {
+            "placeholder": "Select time slot",
+            "label": "Time Slot",
+            "value": "",
+            "validation": null,
+            "helperText": ""
+          },
+          "designProperties": {
+            "type": "time",
+            "backgroundColor": "#ffffff",
+            "textColor": "#262626",
+            "borderColor": "#d9d9d9",
+            "borderRadius": 0,
+            "height": 40,
+            "required": true
+          }
+        },
+        {
+          "id": "book-now-button-1",
+          "type": "Button",
+          "dataProperties": {
+            "text": "Book Now",
+            "icon": null,
+            "action": "navigate-to-payment-processing",
+            "screen": null,
+            "url": null
+          },
+          "designProperties": {
+            "variant": "primary",
+            "size": "medium",
+            "backgroundColor": "#1890ff",
+            "textColor": "#ffffff",
+            "borderColor": "#1890ff",
+            "borderRadius": 5,
+            "full": false,
+            "disabled": false
+          }
+        }
+      ]
+    }
+  ],
+  "data": {
+    "globalData": {
+      "user": {
+        "name": "User",
+        "avatar": "https://example.com/avatar.jpg"
+      }
+    },
+    "screenData": {
+      "booking-selection": {
+        "screenInfo": {
+          "id": "booking-selection",
+          "title": "Book Drone",
+          "description": "Users can select a drone, date, and time slot for booking on a single form."
+        }
+      }
+    }
+  },
+  "workflow": {
+    "currentScreen": "booking-selection",
+    "totalScreens": 7,
+    "nextScreens": [
+      "payment-processing"
+    ],
+    "isComplete": false
+  },
+  "metadata": {
+    "version": "2.0",
+    "generatedAt": "2025-01-01T00:00:00Z",
+    "description": "Generated wireframe for first screen",
+    "workflowBased": true
+  }
+}

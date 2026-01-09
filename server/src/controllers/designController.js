@@ -2,6 +2,8 @@ import dotenv from "dotenv";
 import db from "../utils/prisma.js";
 import axios from "axios";
 import { makeGroqRequest } from './codeDesignController.js';
+import { getModifiedJson } from './groqClient.js';
+
 
 
 dotenv.config();
@@ -496,6 +498,351 @@ export const validateWireframe = (wireframeJson) => {
   }
 };
 
+const VALID_COMPONENT_SCHEMAS = [
+  {
+    "type": "Header",
+    "dataProperties": {
+      "title": "string",
+      "subtitle": "string",
+      "description": "string",
+      "actions": "any"
+    },
+    "designProperties": {
+      "backgroundColor": "string",
+      "textColor": "string",
+      "height": "number",
+      "alignment": "string",
+      "hasBack": "boolean",
+      "hasMenu": "boolean",
+      "elevation": "number"
+    }
+  },
+  {
+    "type": "Button",
+    "dataProperties": {
+      "text": "string",
+      "icon": "any",
+      "action": "string",
+      "screen": "string",
+      "url": "string"
+    },
+    "designProperties": {
+      "variant": "string",
+      "size": "string",
+      "backgroundColor": "string",
+      "textColor": "string",
+      "borderColor": "string",
+      "borderRadius": "number",
+      "full": "boolean",
+      "disabled": "boolean"
+    }
+  },
+  {
+    "type": "Input",
+    "dataProperties": {
+      "placeholder": "string",
+      "label": "string",
+      "value": "string",
+      "validation": "any",
+      "helperText": "string"
+    },
+    "designProperties": {
+      "type": "string",
+      "backgroundColor": "string",
+      "textColor": "string",
+      "borderColor": "string",
+      "borderRadius": "number",
+      "height": "number",
+      "required": "boolean"
+    }
+  },
+  {
+    "type": "List",
+    "dataProperties": {
+      "items": [
+        {
+          "title": "string",
+          "subtitle": "string",
+          "icon": "string",
+          "id": "string",
+          "image": "string"
+        }
+      ],
+      "emptyText": "string",
+      "searchPlaceholder": "string",
+      "maxItems": "number"
+    },
+    "designProperties": {
+      "backgroundColor": "string",
+      "itemHeight": "number",
+      "dividerColor": "string",
+      "selectable": "boolean",
+      "searchable": "boolean",
+      "showMore": "boolean",
+      "pagination": "boolean"
+    }
+  },
+  {
+    "type": "Card",
+    "dataProperties": {
+      "title": "string",
+      "subtitle": "string",
+      "description": "string",
+      "image": "string",
+      "cta": "any",
+      "data": "any"
+    },
+    "designProperties": {
+      "backgroundColor": "string",
+      "borderColor": "string",
+      "borderRadius": "number",
+      "elevation": "number",
+      "padding": "number",
+      "margin": "number",
+      "bordered": "boolean",
+      "hoverable": "boolean"
+    }
+  },
+  {
+    "type": "Carousel",
+    "dataProperties": {
+      "images": [
+        {
+          "src": "string",
+          "alt": "string",
+          "caption": "string"
+        }
+      ],
+      "autoplay": "boolean",
+      "dots": "boolean"
+    },
+    "designProperties": {
+      "dotPosition": "string",
+      "height": "number",
+      "width": "string"
+    }
+  },
+  {
+    "type": "Steps",
+    "dataProperties": {
+      "steps": [
+        {
+          "title": "string",
+          "description": "string",
+          "status": "string"
+        }
+      ],
+      "current": "number"
+    },
+    "designProperties": {
+      "direction": "string",
+      "size": "string"
+    }
+  },
+  {
+    "type": "Divider",
+    "dataProperties": {
+      "text": "string"
+    },
+    "designProperties": {
+      "orientation": "string",
+      "dashed": "boolean",
+      "style": "any"
+    }
+  },
+  {
+    "type": "Fab",
+    "dataProperties": {
+      "icon": "any",
+      "action": "string"
+    },
+    "designProperties": {
+      "position": "string",
+      "backgroundColor": "string",
+      "textColor": "string"
+    }
+  },
+  {
+    "type": "Image",
+    "dataProperties": {
+      "src": "string",
+      "alt": "string",
+      "caption": "string"
+    },
+    "designProperties": {
+      "width": "string",
+      "height": "number",
+      "borderRadius": "number",
+      "aspectRatio": "string",
+      "objectFit": "string"
+    }
+  },
+  {
+    "type": "Text",
+    "dataProperties": {
+      "content": "string",
+      "type": "string"
+    },
+    "designProperties": {
+      "fontSize": "number",
+      "fontWeight": "string",
+      "color": "string",
+      "alignment": "string",
+      "lineHeight": "number",
+      "margin": "number"
+    }
+  },
+  {
+    "type": "SearchBar",
+    "dataProperties": {
+      "placeholder": "string",
+      "value": "string",
+      "onSearch": "function"
+    },
+    "designProperties": {
+      "backgroundColor": "string",
+      "textColor": "string",
+      "borderRadius": "number"
+    }
+  },
+  {
+    "type": "Filter",
+    "dataProperties": {
+      "filters": [
+        {
+          "label": "string",
+          "value": "string"
+        }
+      ],
+      "selected": "any"
+    },
+    "designProperties": {
+      "layout": "string",
+      "backgroundColor": "string"
+    }
+  },
+  {
+    "type": "Modal",
+    "dataProperties": {
+      "title": "string",
+      "content": "any",
+      "visible": "boolean",
+      "footer": "any"
+    },
+    "designProperties": {
+      "width": "string",
+      "maskClosable": "boolean",
+      "centered": "boolean"
+    }
+  },
+  {
+    "type": "Tabs",
+    "dataProperties": {
+      "tabs": [
+        {
+          "key": "string",
+          "label": "string",
+          "content": "any"
+        }
+      ],
+      "activeKey": "string"
+    },
+    "designProperties": {
+      "tabPosition": "string",
+      "type": "string"
+    }
+  },
+  {
+    "type": "Avatar",
+    "dataProperties": {
+      "src": "string",
+      "alt": "string",
+      "text": "string"
+    },
+    "designProperties": {
+      "size": "string",
+      "shape": "string",
+      "backgroundColor": "string"
+    }
+  },
+  {
+    "type": "Badge",
+    "dataProperties": {
+      "count": "number",
+      "overflowCount": "number",
+      "dot": "boolean"
+    },
+    "designProperties": {
+      "color": "string",
+      "offset": [
+        "number",
+        "number"
+      ]
+    }
+  },
+  {
+    "type": "Progress",
+    "dataProperties": {
+      "percent": "number",
+      "status": "string"
+    },
+    "designProperties": {
+      "strokeColor": "string",
+      "size": "string",
+      "type": "string"
+    }
+  },
+  {
+    "type": "Alert",
+    "dataProperties": {
+      "message": "string",
+      "description": "string",
+      "type": "string",
+      "closable": "boolean"
+    },
+    "designProperties": {
+      "showIcon": "boolean",
+      "banner": "boolean"
+    }
+  },
+  {
+    "type": "Drawer",
+    "dataProperties": {
+      "title": "string",
+      "content": "any",
+      "visible": "boolean"
+    },
+    "designProperties": {
+      "placement": "string",
+      "width": "string",
+      "maskClosable": "boolean"
+    }
+  },
+  {
+    "type": "Menu",
+    "dataProperties": {
+      "items": [
+        {
+          "key": "string",
+          "label": "string",
+          "icon": "any",
+          "image": "string",
+          "children": "array"
+        }
+      ],
+      "mode": "string",
+      "selectedKeys": [
+        "string"
+      ]
+    },
+    "designProperties": {
+      "theme": "string",
+      "inlineCollapsed": "boolean"
+    }
+  }
+]
+
+
 export const generateWireframeJson = async (improvedDescription, workflow, startScreen = null) => {
   console.log("StartScreen: ", startScreen?.description)
   const prompt = `
@@ -508,6 +855,7 @@ CRITICAL REQUIREMENTS:
 1. Use ONLY these component types: ${VALID_COMPONENT_TYPES.join(', ')}
 2. Use ONLY these navigation types: ${VALID_NAV_TYPES.join(', ')}
 3. Use ONLY these icons: ${VALID_ICONS.join(', ')}
+4. Strictly follow this schema for generate each component: ${VALID_COMPONENT_SCHEMAS.join(',')}
 4. All screen references must be valid
 5. Separate dataProperties and designProperties for each component
 6. Follow kebab-case for screen names, camelCase for properties
@@ -644,6 +992,8 @@ Return ONLY the JSON structure. Ensure all validations pass.
   try {
     // Use Groq API instead of Ollama
     const response = await makeGroqRequest(prompt);
+    
+   
 
     if (!response) {
       throw new Error('Empty response from Groq API');
@@ -653,7 +1003,14 @@ Return ONLY the JSON structure. Ensure all validations pass.
 
     // Extract JSON from the response
     const jsonText = extractJsonFromText(rawText);
-    
+
+    console.log("Jsontext",jsonText)
+     
+  const modifiedJson = await getModifiedJson(jsonText, VALID_COMPONENT_SCHEMAS);
+  console.log('Modified JSON received:', modifiedJson);
+
+
+
     console.log("Generated JSON Preview:");
     console.log(jsonText.substring(0, 500) + "...");
 
@@ -685,7 +1042,7 @@ Return ONLY the JSON structure. Ensure all validations pass.
     // const jsonText = extractJsonFromText(rawText);
 
     try {
-      const wireframeJson = JSON.parse(jsonText);
+      const wireframeJson = modifiedJson;
       
       // Add component IDs if missing
       wireframeJson.screens?.forEach(screen => {
@@ -720,10 +1077,11 @@ Return ONLY the JSON structure. Ensure all validations pass.
       return wireframeJson;
 
     } catch (parseError) {
+      console.log("Parse error",parseError)
       console.log(`Failed to parse JSON. Attempting to fix...`);
       
       // Enhanced JSON fixing
-      let fixedJson = jsonText
+      let fixedJson = modifiedJson
         .replace(/,\s*}/g, '}')
         .replace(/,\s*]/g, ']')
         .replace(/([{,]\s*)(\w+)(\s*:)/g, '$1"$2"$3')
@@ -918,3 +1276,6 @@ export const validateWireframeInput = (req, res, next) => {
 
   next();
 };
+
+
+

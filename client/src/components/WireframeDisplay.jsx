@@ -16,7 +16,9 @@ import {
   Divider,
   Steps,
   Alert,
-  FloatButton
+  FloatButton,
+  Spin,
+  
 } from 'antd';
 import { HomeOutlined, UserOutlined, CalendarOutlined, HistoryOutlined, SearchOutlined, PlusOutlined, MenuOutlined, HeartOutlined, StarOutlined, BellOutlined, SettingOutlined, BookOutlined, ShareAltOutlined, EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined, ArrowLeftOutlined, ArrowRightOutlined, CameraOutlined, LeftOutlined, RightOutlined, LoadingOutlined, ClockCircleOutlined
 } from '@ant-design/icons';
@@ -67,7 +69,7 @@ const MobileWireframeParser = ({ wireframeData, isDarkMode = false, screenIndex 
       }}>
         <div style={{ textAlign: 'center' }}>
           <Spin
-            indicator={<LoadingOutlined style={{ fontSize: 40, color: '#1890ff' }} spin />}
+            indicator={<LoadingOutlined style={{ fontSize: 40, color: '#1890ff' }} Spin />}
           />
           <div style={{
             marginTop: '16px',
@@ -295,64 +297,182 @@ const MobileWireframeParser = ({ wireframeData, isDarkMode = false, screenIndex 
           </div>
         );
 
-      case 'Card':{
-        console.log("card",designProperties)
+case 'Card': {
+  const [imageUrl, setImageUrl] = useState('');
 
-         const items = designProperties.items || [];
-          const firstItem = items[0] || {};
-          const image = firstItem.image;
-          if (image) {  
-            console.log('Found image in Card item:', image);
-          }
+  useEffect(() => {
+    const loadImage = async () => {
+      const fetchedUrl = await fetchUnsplashImage(dataProperties.title || dataProperties.subtitle);
+      setImageUrl(fetchedUrl);
+    };
+    loadImage();
+  }, [dataProperties.title, dataProperties.subtitle]);
 
-        return (
-          <div key={component.id || index} style={{ padding: '4px 8px' }}>
-            <Card
-              size="small"
-              style={{
-                ...baseStyle,
-                fontSize: '10px',
-                boxShadow: designProperties.elevation > 0 ? `0 ${designProperties.elevation}px ${designProperties.elevation * 2}px rgba(0,0,0,0.1)` : 'none'
-              }}
-              bodyStyle={{ padding: '8px' }}
-              hoverable={designProperties.hoverable}
-              bordered={designProperties.bordered !== false}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {IconComponent && (
-                  <div style={{
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: '4px',
-                    background: theme.primary || '#1890ff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#fff'
-                  }}>
-                    <IconComponent style={{ fontSize: '10px' }} />
-                  </div>
-                )}
-                <div style={{ flex: 1 }}>
-                  {safeData.title && (
-                    <div style={{ fontSize: '10px', fontWeight: '600', marginBottom: '2px' }}>
-                      {safeData.title}
-                    </div>
-                  )}
-                  {safeData.description && (
-                    <div style={{ color: designProperties.textColor || '#666', fontSize: '8px' }}>
-                      {safeData.description}
-                    </div>
-                  )}
-                </div>
-                {safeData.action === 'navigate' && (
-                  <ArrowRightOutlined style={{ color: theme.primary || '#1890ff', fontSize: '8px' }} />
-                )}
-              </div>
-            </Card>
+  return (
+    <div key={component.id || index} style={{ padding: designProperties.margin || 8 }}>
+      <Card
+        size="small"
+        style={{
+          ...baseStyle,
+          backgroundColor: designProperties.backgroundColor || '#fff',
+          borderColor: designProperties.borderColor,
+          borderRadius: designProperties.borderRadius || 8,
+          boxShadow:
+            designProperties.elevation > 0
+              ? `0 ${designProperties.elevation}px ${designProperties.elevation * 2}px rgba(0,0,0,0.1)`
+              : 'none',
+          overflow: 'hidden', // Ensures image and content are contained inside borderRadius
+        }}
+        bodyStyle={{
+          padding: designProperties.padding || 8,
+        }}
+        hoverable={designProperties.hoverable}
+        bordered={designProperties.bordered !== false}
+      >
+        {/* Image as header */}
+        {imageUrl && (
+          <img
+            src={imageUrl}
+            alt="card visual"
+            style={{
+              width: '100%',
+              height: 120,
+              objectFit: 'cover',
+              display: 'block',
+              borderBottom: '1px solid #f0f0f0'
+            }}
+          />
+        )}
+
+        {/* Text content */}
+        <div style={{ marginTop: 8 }}>
+          {dataProperties.title && (
+            <div style={{ fontSize: '12px', fontWeight: '600', marginBottom: '4px' }}>
+              {dataProperties.title}
+            </div>
+          )}
+          {dataProperties.subtitle && (
+            <div style={{ fontSize: '10px', color: '#888', marginBottom: '4px' }}>
+              {dataProperties.subtitle}
+            </div>
+          )}
+          {dataProperties.description && (
+            <div style={{ color: designProperties.textColor || '#666', fontSize: '9px' }}>
+              {dataProperties.description}
+            </div>
+          )}
+        </div>
+
+        {/* CTA icon */}
+        {dataProperties.cta === 'navigate' && (
+          <div style={{ marginTop: 8, textAlign: 'right' }}>
+            <ArrowRightOutlined style={{ color: theme.primary || '#1890ff', fontSize: '12px' }} />
           </div>
-        );
-      }
+        )}
+      </Card>
+    </div>
+  );
+}
+
+case 'SearchBar': {
+  const { placeholder, icon } = dataProperties;
+  const {
+    backgroundColor,
+    textColor,
+    borderRadius,
+    padding,
+    margin
+  } = designProperties;
+
+const wrapperStyle = {
+  position: 'relative',
+  marginTop: margin?.top || 8,
+  marginBottom: margin?.bottom || 8,  // add bottom spacing
+  marginLeft: margin?.left || 16,
+  marginRight: margin?.right || 16,
+  maxWidth: '100%',                  // prevent overflow
+};
+
+const inputStyle = {
+  backgroundColor: backgroundColor || '#fff',
+  color: textColor || '#000',
+  borderRadius: borderRadius || 8,
+  padding: padding || 8,
+  paddingLeft: icon ? 32 : padding || 8,
+  border: '1px solid #d9d9d9',
+  width: '100%',
+  fontSize: '14px',
+  outline: 'none',
+  boxSizing: 'border-box',
+};
+
+  const iconStyle = {
+    position: 'absolute',
+    left: 10,
+    top: '50%',
+    transform: 'translateY(-50%)',
+    color: textColor || '#000',
+    fontSize: 16,
+  };
+
+  const IconComponent = icon === 'search' ? SearchOutlined : null;
+
+  return (
+    <div key={component.id || index} style={wrapperStyle}>
+      {IconComponent && <IconComponent style={iconStyle} />}
+      <input
+        type="text"
+        placeholder={placeholder || 'Search'}
+        style={inputStyle}
+      />
+    </div>
+  );
+}
+
+
+case 'Progress': {
+  const { percent = 0, status = 'normal' } = dataProperties;
+  const { strokeColor = '#1890ff', size = 'default', type = 'line' } = designProperties;
+
+  return (
+    <div key={component.id || index} style={{ padding: '8px 12px' }}>
+      <Progress
+        percent={percent}
+        status={status}          // 'success', 'exception', 'normal', 'active'
+        strokeColor={strokeColor}
+        size={size}              // 'small' or 'default'
+        type={type}              // 'line', 'circle', or 'dashboard'
+        showInfo
+      />
+    </div>
+  );
+}
+
+case 'Steps': {
+  const { steps = [], current = 0 } = dataProperties;
+  const { direction = 'horizontal', size = 'default' } = designProperties;
+
+  return (
+    <div key={component.id || index} style={{ padding: '8px 12px' }}>
+      <Steps
+        current={current}
+        direction={direction}
+        size={size}
+        responsive
+      >
+        {steps.map((step, idx) => (
+          <Step
+            key={idx}
+            title={step.title}
+            description={step.description}
+            status={step.status}
+          />
+        ))}
+      </Steps>
+    </div>
+  );
+}
+
 
 case 'Carousel':
   const [imagesLoaded, setImagesLoaded] = useState(false);
@@ -361,11 +481,11 @@ case 'Carousel':
   useEffect(() => {
     const loadImages = async () => {
       const updatedItems = await Promise.all(
-        dataProperties.items.map(async (item) => {
-          const unsplashUrl = await fetchUnsplashImage(item.title);
+        dataProperties.images.map(async (item) => {
+          const imageSrc = await fetchUnsplashImage(item.caption); // Always fetch from Unsplash
           return {
             ...item,
-            image: unsplashUrl
+            src: imageSrc
           };
         })
       );
@@ -374,41 +494,45 @@ case 'Carousel':
     };
 
     loadImages();
-  }, [dataProperties.items]);
+  }, [dataProperties.images]);
 
   if (!imagesLoaded) return <div>Loading carousel...</div>;
 
   return (
     <Carousel
       key={component.id || index}
-      autoplay={designProperties.autoplay}
-      dots={designProperties.dots}
+      autoplay={dataProperties.autoplay}
+      dots={dataProperties.dots}
+      dotPosition={designProperties.dotPosition}
       style={{
         ...baseStyle,
-        borderRadius: designProperties.borderRadius || '8px',
+        width: designProperties.width || '100%',
+        borderRadius: '8px',
         overflow: 'hidden'
       }}
     >
       {carouselItems.map((item, idx) => (
         <div key={idx}>
-          <div style={{
-            height: designProperties.height || '200px',
-            backgroundImage: `url(${item.image})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#fff',
-            padding: '20px',
-            textAlign: 'center'
-          }}>
+          <div
+            style={{
+              height: designProperties.height || 200,
+              backgroundImage: `url(${item.src})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
+              padding: '20px',
+              textAlign: 'center'
+            }}
+          >
             <div style={{ backgroundColor: 'rgba(0,0,0,0.4)', padding: '10px', borderRadius: '8px' }}>
               <Title level={4} style={{ color: '#fff', margin: '0 0 8px 0' }}>
-                {item.title}
+                {item.alt}
               </Title>
               <Text style={{ color: '#fff', fontSize: '14px' }}>
-                {item.description}
+                {item.caption}
               </Text>
             </div>
           </div>
@@ -458,32 +582,123 @@ case 'Carousel':
             {safeData.content || 'Text content'}
           </div>
         );
+case 'List': {
+  const [listWithImages, setListWithImages] = useState([]);
 
-      case 'List':
-        const listItems = Array.isArray(dataProperties.items) ? dataProperties.items : [];
-        return (
-          <div key={component.id || index} style={{ padding: '4px 8px' }}>
-            <List
-              size="small"
-              style={{ ...baseStyle, fontSize: '8px' }}
-              dataSource={listItems.slice(0, 3)}
-              renderItem={(item, idx) => (
-                <List.Item style={{
-                  padding: '4px 8px',
-                  borderBottom: `1px solid ${designProperties.dividerColor || '#f0f0f0'}`,
-                  fontSize: '8px'
-                }}>
-                  <Text style={{ fontSize: '8px' }}>
-                    {typeof item === 'object'
-                      ? (item.title || item.name || safeToString(item))
-                      : safeToString(item)
-                    }
-                  </Text>
-                </List.Item>
+  useEffect(() => {
+    const loadListImages = async () => {
+      const items = Array.isArray(dataProperties.items) ? dataProperties.items : [];
+
+      const updated = await Promise.all(
+        items.map(async (item) => {
+          const imageUrl = await fetchUnsplashImage(item.title || item.subtitle || 'list');
+          return {
+            ...item,
+            image: imageUrl
+          };
+        })
+      );
+
+      setListWithImages(updated);
+    };
+
+    loadListImages();
+  }, [dataProperties.items]);
+
+  const maxItems = dataProperties.maxItems || 3;
+
+  return (
+    <div key={component.id || index} style={{ padding: '12px 16px' }}>
+      {listWithImages.length === 0 ? (
+        <Text style={{ fontSize: '8px', color: '#999' }}>
+          {dataProperties.emptyText || 'No items available'}
+        </Text>
+      ) : (
+        <List
+          size="small"
+          style={{ ...baseStyle, fontSize: '8px' }}
+          dataSource={listWithImages.slice(0, maxItems)}
+          renderItem={(item, idx) => (
+            <List.Item
+              key={item.id || idx}
+              style={{
+                padding: '8px 0',
+                borderBottom: `1px solid ${designProperties.dividerColor || '#f0f0f0'}`,
+                fontSize: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px'
+              }}
+            >
+              {item.image && (
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    objectFit: 'cover',
+                    borderRadius: 6
+                  }}
+                />
               )}
-            />
-          </div>
-        );
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: '11px', fontWeight: 500 }}>
+                  {item.title || 'Untitled'}
+                </div>
+                {item.subtitle && (
+                  <div style={{ fontSize: '8px', color: '#888' }}>
+                    {item.subtitle}
+                  </div>
+                )}
+              </div>
+            </List.Item>
+          )}
+        />
+      )}
+    </div>
+  );
+}
+
+
+case 'Fab': {
+  const handleClick = () => {
+    if (dataProperties.action === 'navigate') {
+      // implement navigation logic
+      console.log('FAB navigate action triggered');
+    } else if (dataProperties.action === 'scrollTop') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    // Add more actions if needed
+  };
+
+  const positionStyleMap = {
+    'bottom-right': { bottom: '16px', right: '16px' },
+    'bottom-left': { bottom: '16px', left: '16px' },
+    'top-right': { top: '16px', right: '16px' },
+    'top-left': { top: '16px', left: '16px' },
+  };
+
+  const positionStyle = positionStyleMap[designProperties.position] || positionStyleMap['bottom-right'];
+
+  return (
+    <Button
+      key={component.id || index}
+      type="primary"
+      shape="circle"
+      icon={IconComponent ? <IconComponent style={{ fontSize: '16px' }} /> : '+'}
+      onClick={handleClick}
+      style={{
+        position: 'fixed',
+        zIndex: 1000,
+        backgroundColor: designProperties.backgroundColor || '#1890ff',
+        color: designProperties.textColor || '#fff',
+        ...positionStyle,
+      }}
+    />
+  );
+}
+
 
       case 'Divider':
         return (

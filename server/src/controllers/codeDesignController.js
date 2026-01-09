@@ -3,14 +3,14 @@ import fs from 'fs';
 import path from 'path';
 
 // Groq API configuration
-const GROQ_API_KEY = process.env.GROQ_API_KEY || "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";
+const GROQ_API_KEY = process.env.GROQ_API_KEY || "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";
 
 // Function to make API request to Groq
 // Simplified function to make API request to Groq
 export async function makeGroqRequest(prompt) {
     const payload = {
         messages: [{ role: "user", content: prompt }],
-        model: "deepseek-r1-distill-llama-70b"
+        model: "llama-3.3-70b-versatile"
     };
 
     try {

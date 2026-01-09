@@ -97,7 +97,7 @@ const DescriptionInput = ({ onSubmit, loading, errorMsg, isDarkMode }) => {
       ) : (
         <Col span={24} style={{ textAlign: 'center', marginTop: '30px' }}>
           <img 
-            src="https://cdn-icons-png.flaticon.com/512/2936/2936580.png" 
+            src="https://cdn-icons-png.flaticon.com/512/4341/4341155.png"
             alt="Design Illustration" 
             style={{ 
               width: '200px', 
