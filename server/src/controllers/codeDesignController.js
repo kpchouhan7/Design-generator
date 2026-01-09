@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 // Groq API configuration
-const GROQ_API_KEY = process.env.GROQ_API_KEY || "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";
+const GROQ_API_KEY = process.env.GROQ_API_KEY 
 
 // Function to make API request to Groq
 // Simplified function to make API request to Groq
